@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link rel="icon" href="data:," />
+    <title>TickScope · 本地盯盘</title>
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <header>
+      <strong
+        ><svg width="30" height="30" viewBox="0 0 32 32">
+          <rect width="32" height="32" rx="9" fill="#3978ff" />
+          <path
+            d="M5 20L11 14L16 19L26 9M19 9H26V16"
+            fill="none"
+            stroke="white"
+            stroke-width="2.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          /></svg
+        >TickScope</strong
+      >
+      <button id="instrument">
+        <i data-lucide="search"></i><b id="ticker"></b
+        ><i data-lucide="chevron-down"></i>
+      </button>
+      <div id="periods"></div>
+      <button id="style" title="切换蜡烛图与折线图">
+        <i data-lucide="chart-candlestick"></i>
+      </button>
+      <button id="ind"><i data-lucide="chart-no-axes-combined"></i>指标</button>
+      <button id="replay" title="K 线回放">
+        <i data-lucide="rewind"></i>回放
+      </button>
+      <span class="flex"></span>
+      <button id="feed"></button>
+      <button title="行情设置" id="settings">
+        <i data-lucide="settings-2"></i>
+      </button>
+      <button title="显示或隐藏侧栏" id="side">
+        <i data-lucide="panel-right"></i>
+      </button>
+    </header>
+    <main>
+      <nav id="tools">
+        <div id="rail"></div>
+        <span class="flex"></span>
+        <button id="fit" title="重置视图"><i data-lucide="scan"></i></button>
+        <button id="full" title="全屏"><i data-lucide="maximize"></i></button>
+      </nav>
+      <section>
+        <div id="wrap">
+          <div id="chart"></div>
+          <svg id="draw"></svg>
+          <div id="drawEdit" hidden></div>
+          <div id="drawHint" hidden></div>
+          <div id="legend">
+            <div id="caption"></div>
+            <div id="ohlc"></div>
+            <div id="values"></div>
+            <div id="customLegend">
+              <span id="ictLegend" hidden
+                ><button
+                  id="ictState"
+                  title="ICT 参数设置"
+                  hidden
+                ></button></span
+              ><span id="pineLegend" hidden><span id="pineName"></span></span>
+            </div>
+          </div>
+          <div id="empty"></div>
+          <div id="notice"></div>
+          <div id="pickBar" hidden><span></span></div>
+        </div>
+        <div id="transport" hidden>
+          <button id="chooseBar" title="在图表上选择起点">
+            <i data-lucide="scissors"></i>选起点
+          </button>
+          <input
+            id="replayDate"
+            type="date"
+            title="跳转到指定日期"
+            aria-label="回放日期"
+          />
+          <button id="backBar" title="上一根 (←)">
+            <i data-lucide="step-back"></i>
+          </button>
+          <button id="playBars" title="播放或暂停 (空格)">
+            <i data-lucide="play"></i><i data-lucide="pause"></i>
+          </button>
+          <button id="nextBar" title="下一根 (→)">
+            <i data-lucide="step-forward"></i>
+          </button>
+          <select id="speed" aria-label="回放速度" title="每秒播放的 K 线数">
+            <option value=".25">0.25×</option>
+            <option value=".5">0.5×</option>
+            <option value="1" selected>1×</option>
+            <option value="2">2×</option>
+            <option value="5">5×</option>
+            <option value="10">10×</option>
+          </select>
+          <input
+            id="progress"
+            aria-label="回放进度"
+            type="range"
+            min="1"
+            step="1"
+          />
+          <span id="replayTime"></span><small id="barCount"></small>
+          <button id="exitReplay" title="结束回放">
+            <i data-lucide="x"></i>退出
+          </button>
+        </div>
+        <footer>
+          <button id="pine">
+            <i data-lucide="code-xml"></i>Pine 编辑器<i
+              data-lucide="chevron-up"
+            ></i></button
+          ><span id="scriptState"></span><span class="flex"></span>
+          <button id="library" title="查看本地行情数据库">
+            <i data-lucide="database"></i><span id="dbLabel">本地数据</span>
+          </button>
+          <button id="older" title="读取更早的 K 线" hidden>更早</button
+          ><button id="latest"><i data-lucide="fast-forward"></i>最新</button
+          ><button id="zoneButton" aria-label="选择时区">
+            <span id="clock"></span><span id="zoneName"></span
+            ><i data-lucide="chevron-up"></i>
+          </button>
+        </footer>
+        <div id="editor" hidden>
+          <div class="bar">
+            <select id="examples">
+              <option value="">载入示例</option>
+              <option>EMA</option>
+              <option>RSI</option>
+              <option>布林带</option></select
+            ><button id="run" class="primary">运行并保存</button
+            ><button id="stop">移除指标</button><span id="result"></span
+            ><span class="flex"></span><button id="closeEditor">收起</button>
+          </div>
+          <textarea spellcheck="false" aria-label="Pine 脚本"></textarea>
+        </div>
+      </section>
+      <aside>
+        <h3>
+          <i data-lucide="list"></i>自选列表<span class="flex"></span
+          ><small>CME · CBOE</small>
+        </h3>
+        <div class="row muted">
+          <span>品种</span><span>走势</span><span>最新价</span
+          ><span>涨跌幅</span>
+        </div>
+        <div id="watch"></div>
+        <div id="detail"></div>
+        <h3>
+          <i data-lucide="activity"></i><span id="tapeTitle">逐笔成交</span
+          ><span class="flex"></span><small id="source"></small>
+        </h3>
+        <div class="prints muted">
+          <span>时间</span><span id="tapePrice">价格</span
+          ><span id="tapeSize">数量</span>
+        </div>
+        <div id="tape"></div>
+      </aside>
+    </main>
+
+    <div popover id="zoneMenu">
+      <h3>时区</h3>
+      <input
+        id="zoneSearch"
+        type="search"
+        placeholder="搜索城市或时区"
+        aria-label="搜索时区"
+      />
+      <div id="zones"></div>
+    </div>
+    <div popover id="toolMenu"></div>
+    <dialog id="note">
+      <form method="dialog">
+        <h2>文本标注</h2>
+        <textarea
+          id="noteText"
+          maxlength="500"
+          placeholder="输入文字，Shift + Enter 换行"
+          aria-label="标注内容"
+        ></textarea>
+        <div class="noteFormat">
+          <label
+            >字号<select id="noteSize">
+              <option>10</option>
+              <option>12</option>
+              <option>14</option>
+              <option>16</option>
+              <option>18</option>
+              <option>20</option>
+              <option>24</option>
+              <option>28</option>
+              <option>32</option>
+              <option>40</option>
+              <option>48</option>
+            </select></label
+          >
+          <label>颜色<input id="noteColor" type="color" /></label>
+          <label><input type="checkbox" id="noteBold" />粗体</label>
+        </div>
+        <div class="noteFormat">
+          <label
+            >对齐<select id="noteAlign">
+              <option value="start">左对齐</option>
+              <option value="middle">居中</option>
+              <option value="end">右对齐</option>
+            </select></label
+          >
+          <label
+            >位置<select id="notePos">
+              <option value="above">上方</option>
+              <option value="middle">中间</option>
+              <option value="below">下方</option>
+            </select></label
+          >
+        </div>
+
+        <div class="bar">
+          <button type="button" id="cancelNote">取消</button
+          ><button class="primary" value="save">确定</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="coords">
+      <form>
+        <h2>绘图坐标</h2>
+        <p></p>
+        <div id="fields"></div>
+        <div id="coordError" role="alert"></div>
+        <div class="bar">
+          <button type="button" id="cancelCoords">取消</button
+          ><button class="primary">应用</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="storage">
+      <form method="dialog">
+        <h2>本地行情数据库<button>✕</button></h2>
+        <p id="storageInfo"></p>
+        <div id="inventory"></div>
+        <p>
+          模拟行情不写入数据库。期货日线使用连续合约，指数不分到期月。离线时可回放已保存的
+          K 线。
+        </p>
+        <div class="bar">
+          <button type="button" id="refreshStorage">刷新统计</button
+          ><span class="flex"></span
+          ><button id="openOffline" class="primary">离线查看</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="config">
+      <form method="dialog">
+        <h2>行情连接<button value="cancel">✕</button></h2>
+        <p>
+          请先登录本机 TWS 或 IB Gateway，开启 Socket API。建议启用只读 API。
+        </p>
+        <label
+          >本机端口<select id="port">
+            <option value="7496">TWS 实盘 · 7496</option>
+            <option value="7497">TWS 模拟 · 7497</option>
+            <option value="4001">Gateway 实盘 · 4001</option>
+            <option value="4002">Gateway 模拟 · 4002</option>
+          </select></label
+        >
+        <label>CME 到期月<select id="month"></select></label>
+        <p>
+          默认在季度第三个周五前 7
+          天切换推荐月份。连接前请核对活跃合约。逐笔成交需要相应的 IBKR
+          行情权限。到期月只适用于期货，SPX 和 VIX 使用 CBOE 指数行情。
+        </p>
+        <div id="diagnostic"></div>
+        <div class="bar">
+          <button value="demo">模拟行情</button
+          ><button value="offline">本地离线</button><span class="flex"></span
+          ><button value="ib" class="primary">连接 IBKR</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="options">
+      <form method="dialog">
+        <h2>技术指标<button>✕</button></h2>
+        <div id="checks"></div>
+        <label id="ictToggle"
+          >ICT Concepts [LuxAlgo]<input type="checkbox" id="ictEnabled"
+        /></label>
+        <button type="button" id="ictSettings">
+          <i data-lucide="settings-2"></i> ICT 参数设置
+        </button>
+        <p id="ictInfo"></p>
+        <details>
+          <summary>脚本与许可</summary>
+          <p>
+            © LuxAlgo ·
+            <a
+              href="https://cn.tradingview.com/script/ib4uqBJx-ICT-Concepts-LuxAlgo/"
+              target="_blank"
+              rel="noopener"
+              >原始脚本</a
+            >
+            ·
+            <a
+              href="https://creativecommons.org/licenses/by-nc-sa/4.0/"
+              target="_blank"
+              rel="noopener"
+              >CC BY-NC-SA 4.0</a
+            ><br />仅限非商业使用。参数在本地应用，图形由 TickScope 绘制。
+          </p>
+        </details>
+
+        <button id="custom" class="primary">打开 Pine 编辑器</button>
+      </form>
+    </dialog>
+
+    <dialog id="ictDialog" aria-labelledby="ictTitle">
+      <h2 id="ictTitle">
+        ICT Concepts [LuxAlgo]<button id="ictClose" aria-label="关闭">
+          <i data-lucide="x"></i>
+        </button>
+      </h2>
+      <div id="ictTabs">
+        <button>输入</button><button>样式</button><button>可见范围</button>
+      </div>
+      <form id="ictForm" novalidate><div id="ictBody"></div></form>
+      <div class="bar ictActions">
+        <select id="ictPreset" aria-label="参数预设">
+          <option value="">系统预设</option>
+          <option value="reset">恢复原脚本默认值</option>
+          <option value="save">保存为我的预设</option>
+          <option value="load">载入我的预设</option>
+          <option value="reference">截图预设 · FVG / 缺口 / 时段</option>
+        </select>
+        <span class="flex" id="ictHint"></span
+        ><button id="ictCancel">取消</button
+        ><button id="ictApply" form="ictForm" class="primary">确认</button>
+      </div>
+    </dialog>
+    <dialog id="ictColor">
+      <h2>
+        <span></span
+        ><button aria-label="取消颜色"><i data-lucide="x"></i></button>
+      </h2>
+      <div id="ictPalette"></div>
+      <label>自定义颜色<input type="color" id="ictRGB" /></label>
+      <label
+        >不透明度<input type="range" id="ictAlpha" min="0" max="100" /><output
+          id="ictPercent"
+        ></output
+      ></label>
+      <button class="primary" id="ictColorOK">确定</button>
+    </dialog>
+    <dialog id="pick">
+      <form method="dialog">
+        <h2>切换品种<button>✕</button></h2>
+        <div id="choices"></div>
+      </form>
+    </dialog>
+    <script type="module" src="/main.js"></script>
+  </body>
+</html>

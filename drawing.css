@@ -1,0 +1,293 @@
+#tools {
+  padding: 9px 5px;
+  gap: 4px;
+  overflow-y: auto;
+  scrollbar-width: none;
+  flex-shrink: 0;
+}
+#rail {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  align-items: center;
+}
+#rail hr {
+  margin: 4px auto;
+}
+#rail button {
+  height: 32px;
+}
+#tools button:disabled,
+#drawEdit button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.toolRow {
+  position: relative;
+}
+#rail .expand {
+  position: absolute;
+  right: -6px;
+  top: 0;
+  width: 11px;
+  color: var(--muted);
+  padding: 0;
+}
+#rail .expand:hover {
+  background: var(--blue);
+  color: white;
+}
+#rail .expand svg {
+  width: 12px;
+  stroke-width: 2.5;
+}
+#zoneButton {
+  gap: 6px;
+  font-size: 12px;
+  color: var(--ink);
+}
+#zoneName {
+  color: var(--muted);
+}
+[popover] {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  box-shadow: var(--shadow);
+  border-radius: 9px;
+  inset: auto;
+  margin: 0;
+  padding: 6px;
+  position: fixed;
+}
+[popover] h3 {
+  padding: 8px 10px;
+  color: var(--secondary);
+  font-weight: 500;
+}
+[popover] button {
+  width: 100%;
+  justify-content: flex-start;
+  height: 34px;
+  font-size: 13px;
+}
+[popover] button:hover {
+  background: var(--hover);
+}
+#zoneMenu {
+  width: min(345px, 95vw);
+}
+#zoneMenu:popover-open {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+#zoneSearch,
+#noteText {
+  display: block;
+  color: inherit;
+  background: var(--bg);
+  border: 1px solid var(--field);
+  padding: 9px 12px;
+  border-radius: 6px;
+  margin: 4px 5px 9px;
+  font: inherit;
+  outline-color: var(--blue);
+}
+#noteText {
+  width: 100%;
+  margin: 8px 0;
+}
+#note .bar {
+  justify-content: flex-end;
+  padding: 5px 0;
+}
+#zones {
+  overflow: auto;
+  scrollbar-width: thin;
+  height: 370px;
+}
+#zones button:after {
+  content: attr(data-offset);
+  color: var(--muted);
+  margin-left: auto;
+  font-size: 12px;
+}
+#toolMenu {
+  width: 247px;
+  max-height: 75vh;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+#toolMenu button {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#toolMenu small {
+  margin-left: auto;
+}
+#draw {
+  touch-action: none;
+  overflow: hidden;
+  user-select: none;
+}
+#draw:not(.frozen):not(.drawing) [data-index] :is(.hit, text, circle) {
+  pointer-events: all;
+  cursor: grab;
+}
+#draw:not(.frozen):not(.drawing) [data-index] .hit {
+  pointer-events: stroke;
+}
+#draw:not(.frozen):not(.drawing) [data-index] circle {
+  cursor: move;
+}
+#draw:not(.frozen):not(.drawing) .locked :is(.hit, text) {
+  cursor: pointer;
+}
+#draw.drawing {
+  pointer-events: all;
+  cursor: crosshair;
+}
+#draw text {
+  font:
+    12px "Segoe UI",
+    "Microsoft YaHei",
+    sans-serif;
+  stroke-dasharray: none;
+}
+#drawEdit,
+#drawHint {
+  position: absolute;
+  z-index: 4;
+  border: 1px solid var(--field);
+  background: var(--panel);
+  box-shadow: var(--shadow);
+  border-radius: 7px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 6px;
+  font-size: 12px;
+}
+#drawEdit {
+  right: 90px;
+  top: 10px;
+}
+#drawEdit b {
+  padding: 0 6px;
+  font-weight: 500;
+}
+#drawEdit button,
+#drawEdit select {
+  padding: 0 5px;
+  height: 28px;
+}
+#drawEdit button svg {
+  width: 16px;
+}
+#drawEdit input {
+  width: 26px;
+  height: 26px;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+}
+#drawHint {
+  bottom: 45px;
+  left: 50%;
+  transform: translateX(-50%);
+  pointer-events: none;
+  padding: 7px 12px;
+  color: var(--secondary);
+}
+@media (max-height: 740px) {
+  #tools button,
+  #rail button {
+    height: 28px;
+    flex-shrink: 0;
+  }
+  #rail {
+    gap: 1px;
+  }
+}
+@media (max-width: 1190px) {
+  #drawEdit {
+    top: 94px;
+  }
+  #drawEdit b {
+    display: none;
+  }
+}
+#coords {
+  width: min(465px, 94vw);
+}
+#fields input {
+  color: inherit;
+  font: inherit;
+  background: var(--bg);
+  border: 1px solid var(--field);
+  border-radius: 6px;
+  padding: 8px;
+}
+#fields input[type="number"] {
+  width: 108px;
+}
+#coordError {
+  color: #bb3a23;
+}
+#coords .bar {
+  justify-content: flex-end;
+  padding-right: 0;
+}
+#draw:not(.drawing):not(.frozen)
+  [data-index]
+  :is(path, rect):not(.hit):not([fill="none"]) {
+  pointer-events: fill;
+  cursor: grab;
+}
+#draw .grip {
+  opacity: 0;
+}
+#draw .selected-shape .grip,
+#draw:not(.drawing):not(.frozen) [data-index]:hover .grip {
+  opacity: 1;
+}
+#draw:not(.drawing) .grip:hover {
+  fill: #2962df;
+  stroke: white;
+}
+#draw .annotation {
+  white-space: pre;
+}
+#drawEdit #rename {
+  gap: 3px;
+  color: var(--blue);
+}
+#noteText {
+  height: 100px;
+  resize: vertical;
+  line-height: 1.5;
+}
+.noteFormat {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+.noteFormat label {
+  gap: 6px;
+  margin: 7px 0;
+}
+.noteFormat input[type="color"] {
+  width: 32px;
+  height: 30px;
+  background: white;
+  border: 1px solid var(--field);
+  border-radius: 5px;
+  cursor: pointer;
+}
+#note .bar {
+  margin-top: 14px;
+  gap: 10px;
+}

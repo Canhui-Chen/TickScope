@@ -1,0 +1,158 @@
+header #periods {
+  padding: 0 6px;
+  overflow: auto;
+  scrollbar-width: none;
+  min-width: 0;
+}
+#periods button {
+  padding: 0 6px;
+  flex-shrink: 0;
+  min-width: 26px;
+}
+#periods button[data-p="86400"] {
+  margin-left: 5px;
+}
+#periods[inert] {
+  opacity: 0.58;
+}
+#transport {
+  background: var(--panel);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border-top: 1px solid var(--line);
+  padding: 6px 12px;
+  font-size: 12px;
+  min-height: 46px;
+}
+#transport button {
+  padding: 0 7px;
+}
+#transport .lucide {
+  width: 16px;
+}
+#playBars {
+  background: var(--blue);
+  color: white;
+}
+#playBars.playing svg:first-child,
+#playBars:not(.playing) svg:last-child {
+  display: none;
+}
+#speed {
+  font-size: 12px;
+  padding: 0 6px;
+}
+#progress {
+  accent-color: var(--blue);
+  flex: 1;
+  min-width: 60px;
+  cursor: pointer;
+}
+#replayTime {
+  color: #244c95;
+}
+#transport button:disabled,
+header button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+#transport #exitReplay {
+  border-left: 1px solid var(--field);
+}
+.replaying aside,
+.replaying #latest,
+.replaying #side,
+.replaying #settings {
+  display: none;
+}
+.replaying #feed {
+  background: var(--selected);
+  color: var(--blue);
+  opacity: 1;
+}
+#pickBar {
+  position: absolute;
+  inset: 0 80px 30px 0;
+  z-index: 6;
+  overflow: hidden;
+  cursor: crosshair;
+  background: #4983ff08;
+}
+#pickBar span {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  border-left: 2px dashed var(--blue);
+  white-space: nowrap;
+  background: #356cc428;
+  width: 100%;
+  color: #174697;
+  padding: 10px;
+}
+@media (max-width: 1330px) {
+  header strong {
+    font-size: 0;
+    gap: 0;
+    padding-right: 10px;
+  }
+  header {
+    gap: 1px;
+    padding: 0 6px;
+  }
+}
+@media (max-width: 1130px) {
+  #periods button {
+    padding: 0 4px;
+  }
+  header > button {
+    padding: 0 6px;
+  }
+  #feed {
+    margin-right: 0;
+  }
+}
+@media (max-width: 990px) {
+  #periods {
+    flex-wrap: wrap;
+    justify-content: center;
+    max-height: 66px;
+  }
+  #periods button {
+    height: 25px;
+  }
+  #ind svg,
+  #replay svg {
+    display: none;
+  }
+  #barCount {
+    display: none;
+  }
+}
+@media (max-width: 770px) {
+  #transport {
+    flex-wrap: wrap;
+  }
+  #periods {
+    max-height: 50px;
+  }
+  header strong {
+    display: none;
+  }
+}
+#replayDate {
+  min-width: 0;
+  width: 125px;
+  padding: 6px;
+  border-radius: 5px;
+  font: inherit;
+  background: var(--hover);
+  color: inherit;
+  border: 0;
+  cursor: pointer;
+}
+@media (max-width: 960px) {
+  #replayDate {
+    display: none;
+  }
+}
